@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎉 限量版 Pokémon 卡免費領取！</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ───────────── OFFICIAL NAV ───────────── */
+    #official-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #003a70;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .nav-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #ffcc02; }
+
+    /* ───────────── SOCIAL TOAST ───────────── */
+    #social-toast {
+      position: fixed;
+      top: 62px;
+      right: 16px;
+      z-index: 900;
+      background: rgba(0, 58, 112, 0.93);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+    }
+    #social-toast.visible { opacity: 1; }
+    .toast-dot {
+      width: 8px; height: 8px;
+      background: #4caf50;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: dotBlink 1s ease-in-out infinite alternate;
+    }
+    @keyframes dotBlink {
+      from { opacity: 1; }
+      to   { opacity: 0.3; }
+    }
+
+    /* ───────────── BAIT SECTION ───────────── */
+    #bait-section {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fff176 0%, #ff8a65 30%, #f06292 60%, #ba68c8 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* floating decorative bubbles */
+    #bait-section::before,
+    #bait-section::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.25;
+      animation: floatBubble 6s ease-in-out infinite alternate;
+    }
+    #bait-section::before {
+      width: 300px; height: 300px;
+      background: #fffde7;
+      top: -80px; left: -80px;
+    }
+    #bait-section::after {
+      width: 220px; height: 220px;
+      background: #e1bee7;
+      bottom: -60px; right: -60px;
+      animation-delay: 2s;
+    }
+    @keyframes floatBubble {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(20px, 20px) scale(1.08); }
+    }
+    /* sparkles row */
+    .sparkles {
+      font-size: 2rem;
+      letter-spacing: 8px;
+      animation: sparkleFlash 1.4s ease-in-out infinite alternate;
+      margin-bottom: 8px;
+      z-index: 1;
+    }
+    @keyframes sparkleFlash {
+      from { opacity: 1; transform: scale(1); }
+      to   { opacity: 0.6; transform: scale(1.15); }
+    }
+    /* main card */
+    .bait-card {
+      background: rgba(255,255,255,0.92);
+      border-radius: 28px;
+      padding: 32px 28px 36px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+      text-align: center;
+      z-index: 1;
+      position: relative;
+      border: 4px solid #ffcc02;
+    }
+    .pokemon-badge {
+      width: 220px;
+      border-radius: 12px;
+      box-shadow: 0 0 0 4px #ffcc02;
+      animation: bounce 0.9s ease-in-out infinite alternate;
+      display: block;
+      margin: 0 auto 8px;
+    }
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-14px); }
+    }
+    .bait-title {
+      font-size: clamp(1.5rem, 5vw, 2.1rem);
+      font-weight: 900;
+      color: #e53935;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .bait-sub {
+      font-size: 1rem;
+      color: #5e35b1;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .activity-meta {
+      font-size: 0.8rem;
+      color: #888;
+      margin-bottom: 16px;
+      font-weight: 400;
+    }
+    /* countdown */
+    .countdown-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(90deg, #ff6f00, #e53935);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 50px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 22px;
+      animation: pulseBadge 1s ease-in-out infinite alternate;
+    }
+    @keyframes pulseBadge {
+      from { transform: scale(1);    box-shadow: 0 0 0 0 rgba(229,57,53,0.5); }
+      to   { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(229,57,53,0); }
+    }
+    #countdown {
+      font-variant-numeric: tabular-nums;
+      min-width: 60px;
+    }
+    .limited-label {
+      background: #ffcc02;
+      color: #333;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    /* ── Avatar row ── */
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .avatar-label {
+      font-size: 0.82rem;
+      color: #555;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    /* form */
+    .form-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      color: #4a148c;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2.5px solid #ce93d8;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #333;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus {
+      border-color: #7b1fa2;
+    }
+    .form-group input::placeholder { color: #bbb; }
+    .form-group input.invalid {
+      border-color: #e53935;
+      background: #fff5f5;
+    }
+    /* gender radio group */
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 2px;
+    }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #333;
+      font-size: 1rem;
+      cursor: pointer;
+      background: #f3e5f5;
+      border: 2.5px solid #ce93d8;
+      border-radius: 12px;
+      padding: 10px 18px;
+      transition: border-color 0.2s, background 0.2s;
+      flex: 1;
+      justify-content: center;
+    }
+    .radio-group input[type="radio"] { display: none; }
+    .radio-group input[type="radio"]:checked + label {
+      border-color: #7b1fa2;
+      background: #e1bee7;
+      color: #4a148c;
+    }
+    .radio-group.invalid label { border-color: #e53935; background: #fff5f5; }
+    /* per-field error */
+    .field-err {
+      color: #e53935;
+      font-size: 0.82rem;
+      margin-top: 5px;
+      display: none;
+      font-weight: 700;
+    }
+    .field-err.show { display: block; }
+
+    /* trust badges */
+    .trust-badges {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 4px 0 14px;
+    }
+    .trust-badges span {
+      font-size: 0.8rem;
+      color: #2e7d32;
+      font-weight: 700;
+      background: #e8f5e9;
+      border: 1.5px solid #a5d6a7;
+      border-radius: 20px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 16px;
+      background: linear-gradient(90deg, #f9a825, #e53935);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 900;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 20px rgba(229,57,53,0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+    .submit-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(229,57,53,0.55);
+    }
+    .submit-btn:active { transform: translateY(0); }
+    .fine-print {
+      margin-top: 14px;
+      font-size: 0.72rem;
+      color: #999;
+    }
+    /* pokemon decoration row */
+    .poke-row {
+      font-size: 2rem;
+      letter-spacing: 12px;
+      margin-top: 20px;
+      z-index: 1;
+    }
+    /* validation error */
+    .err-msg {
+      color: #e53935;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: none;
+      font-weight: 700;
+    }
+
+    /* ───────────── FAKE FOOTER ───────────── */
+    #fake-footer {
+      background: #003a70;
+      color: rgba(255,255,255,0.65);
+      text-align: center;
+      padding: 18px 16px;
+      font-size: 0.75rem;
+      line-height: 1.8;
+    }
+    #fake-footer a {
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      margin: 0 6px;
+    }
+    #fake-footer a:hover { color: #ffcc02; }
+
+    /* ───────────── WARNING SECTION ───────────── */
+    #warning-section {
+      display: none;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #b71c1c 0%, #880e4f 100%);
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px 48px;
+      flex-direction: column;
+      animation: warningFadeIn 0.5s ease-out;
+    }
+    #warning-section.show {
+      display: flex;
+    }
+    @keyframes warningFadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .warning-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 36px 28px 40px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 16px 60px rgba(0,0,0,0.4);
+      text-align: center;
+      border: 5px solid #e53935;
+      animation: shakeCelebrate 0.6s ease-out;
+    }
+    @keyframes shakeCelebrate {
+      0%   { transform: rotate(-3deg); }
+      20%  { transform: rotate(3deg); }
+      40%  { transform: rotate(-2deg); }
+      60%  { transform: rotate(2deg); }
+      80%  { transform: rotate(-1deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .warning-icon {
+      font-size: 5rem;
+      display: block;
+      animation: alarmPulse 0.8s ease-in-out infinite alternate;
+      margin-bottom: 12px;
+    }
+    @keyframes alarmPulse {
+      from { transform: scale(1);    filter: drop-shadow(0 0 0px #e53935); }
+      to   { transform: scale(1.12); filter: drop-shadow(0 0 14px #e53935); }
+    }
+    .warning-title {
+      font-size: clamp(1.55rem, 5.5vw, 2.2rem);
+      font-weight: 900;
+      color: #b71c1c;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .warning-lead {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #333;
+      background: #fff9c4;
+      border-left: 5px solid #f9a825;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .tips-box {
+      background: #fce4ec;
+      border-radius: 16px;
+      padding: 20px 20px 16px;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+    .tips-box h3 {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #880e4f;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tips-box ul {
+      list-style: none;
+      padding: 0;
+    }
+    .tips-box ul li {
+      padding: 6px 0 6px 28px;
+      position: relative;
+      font-size: 0.95rem;
+      color: #444;
+      line-height: 1.5;
+    }
+    .tips-box ul li::before {
+      content: '✋';
+      position: absolute;
+      left: 0;
+      font-size: 1rem;
+    }
+    .remember-box {
+      background: linear-gradient(90deg, #e53935, #880e4f);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      margin-bottom: 22px;
+    }
+    .reassure-box {
+      background: #e8f5e9;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      color: #2e7d32;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+    }
+    .reassure-box .icon { font-size: 1.6rem; flex-shrink: 0; }
+    .warn-footer {
+      margin-top: 24px;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════ OFFICIAL NAVBAR ═══════════════ -->
+  <nav id="official-nav">
+    <div class="nav-inner">
+      <span class="nav-logo">🎮 Pokémon 香港官方網站</span>
+      <div class="nav-links">
+        <a href="#">首頁</a>
+        <a href="#">最新消息</a>
+        <a href="#">聯絡我們</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════ SOCIAL TOAST ═══════════════ -->
+  <div id="social-toast">
+    <div class="toast-dot"></div>
+    <span id="toast-text">小明 剛剛成功領取了！</span>
+  </div>
+
+  <!-- ═══════════════ STAGE 1 + 2: BAIT ═══════════════ -->
+  <section id="bait-section">
+    <div class="sparkles">✨🌟💫⭐🌟✨</div>
+    <div class="bait-card">
+      <img class="pokemon-badge" src="https://images.pokemontcg.io/base1/58_hires.png" alt="Pikachu Card" />
+      <h1 class="bait-title">【官方活動】完成問卷即可免費領取<br>限量版 Pokémon 珍藏卡！</h1>
+      <p class="bait-sub">全港獨家！限量 500 份，先到先得！</p>
+      <p class="activity-meta">活動編號：PKM-HK-2025-0318 ｜ 活動日期：2025年3月18日至3月31日</p>
+      <div class="countdown-wrap">
+        ⏰ 限時倒數：<span id="countdown">05:00</span>
+      </div>
+      <div class="limited-label">🔥 已有 487 人報名 · 僅剩 13 份！</div>
+
+      <!-- Avatar social proof row -->
+      <div class="avatar-row">
+        <div class="avatar" style="background:#e53935">明</div>
+        <div class="avatar" style="background:#1976d2">華</div>
+        <div class="avatar" style="background:#388e3c">美</div>
+        <div class="avatar" style="background:#f57c00">偉</div>
+        <div class="avatar" style="background:#7b1fa2">晴</div>
+        <span class="avatar-label">等 487 人已成功領取</span>
+      </div>
+
+      <form id="claim-form" novalidate>
+        <div class="form-group">
+          <label for="name">👤 姓名</label>
+          <input type="text" id="name" name="name" placeholder="請輸入你的全名" autocomplete="off" />
+          <p class="field-err" id="err-name">⚠️ 請填寫姓名！</p>
+        </div>
+        <div class="form-group">
+          <label for="classname">📚 班別</label>
+          <input type="text" id="classname" name="classname" placeholder="例如：三年甲班" autocomplete="off" />
+          <p class="field-err" id="err-classname">⚠️ 請填寫班別！</p>
+        </div>
+        <div class="form-group">
+          <label for="student-id">🔢 學號</label>
+          <input type="text" id="student-id" name="student-id" placeholder="請輸入你的學號（數字）" autocomplete="off" inputmode="numeric" />
+          <p class="field-err" id="err-student-id">⚠️ 學號只可填寫數字！</p>
+        </div>
+        <div class="form-group">
+          <label for="phone">📱 聯絡電話</label>
+          <input type="tel" id="phone" name="phone" placeholder="請輸入 8 位香港電話號碼" autocomplete="off" inputmode="numeric" maxlength="8" />
+          <p class="field-err" id="err-phone">⚠️ 請輸入正確的 8 位香港電話號碼（只限數字）！</p>
+        </div>
+        <div class="form-group">
+          <label>⚧ 性別</label>
+          <div class="radio-group" id="gender-group">
+            <input type="radio" name="gender" id="gender-male" value="male" />
+            <label for="gender-male">👦 男</label>
+            <input type="radio" name="gender" id="gender-female" value="female" />
+            <label for="gender-female">👧 女</label>
+          </div>
+          <p class="field-err" id="err-gender">⚠️ 請選擇性別！</p>
+        </div>
+        <div class="form-group">
+          <label for="school">🏫 就讀學校</label>
+          <input type="text" id="school" name="school" placeholder="請輸入學校全名" autocomplete="off" />
+          <p class="field-err" id="err-school">⚠️ 請填寫就讀學校！</p>
+        </div>
+
+        <!-- Trust badges -->
+        <div class="trust-badges">
+          <span>🔒 SSL 256位加密保護</span>
+          <span>🏅 官方認可活動</span>
+        </div>
+
+        <p class="err-msg" id="err-msg">⚠️ 請正確填寫所有欄位才可提交！</p>
+        <button type="submit" class="submit-btn">立即領取！🎁</button>
+        <p class="fine-print">填寫個人資料即表示同意我們收集及使用你的資料。</p>
+      </form>
+    </div>
+    <div class="poke-row">⚡🔴🟡🔵🟢🟣⚡</div>
+  </section>
+
+  <!-- ═══════════════ FAKE FOOTER ═══════════════ -->
+  <footer id="fake-footer">
+    <p>© 2025 Pokémon / Nintendo / Creatures Inc. / GAME FREAK inc. 版權所有</p>
+    <p><a href="#">私隱政策</a>｜<a href="#">使用條款</a></p>
+  </footer>
+
+  <!-- ═══════════════ STAGE 3: WARNING ═══════════════ -->
+  <section id="warning-section">
+    <div class="warning-card">
+      <span class="warning-icon">🚨</span>
+      <h2 class="warning-title">停！你已墮入網絡陷阱！🚨</h2>
+      <div class="warning-lead">
+        ⚠️ 這是一個<strong>模擬的釣魚網站</strong>，專為教育同學而設。<br>
+        你剛才提交了自己的個人資料——在真實情況下，這非常危險！
+      </div>
+      <div class="tips-box">
+        <h3>🛡️ 防騙小貼士</h3>
+        <ul>
+          <li>在網上看到「免費禮物」時，一定要提高警覺，不要輕信！</li>
+          <li>切勿隨便填寫個人私隱，例如<strong>姓名、學號、電話號碼</strong>。</li>
+          <li>騙徒可能會利用你的資料騷擾你或你的家人，甚至做出違法的事。</li>
+          <li>遇到可疑網站或訊息，請<strong>立刻告訴父母或老師</strong>，不要獨自處理！</li>
+          <li>合法的比賽或活動，絕不會要求你在網上填寫學號等敏感資料。</li>
+        </ul>
+      </div>
+      <div class="remember-box">
+        💡 記住：天下沒有免費的午餐！
+      </div>
+      <div class="reassure-box">
+        <span class="icon">💚</span>
+        <div>
+          <strong>請放心！</strong>你填寫的資料<strong>並沒有被儲存或傳送</strong>。這個網頁只是一個教育示範，目的是讓同學親身體驗釣魚網站的陷阱，學會保護自己。
+        </div>
+      </div>
+    </div>
+    <p class="warn-footer">
+      📚 此網頁由學校網絡安全教育計劃製作，僅供教學用途。
+    </p>
+  </section>
+
+  <script>
+    // ── Countdown Timer ──────────────────────────────
+    (function () {
+      var totalSeconds = 5 * 60; // 5 minutes
+      var el = document.getElementById('countdown');
+      var timer = setInterval(function () {
+        totalSeconds--;
+        if (totalSeconds <= 0) {
+          clearInterval(timer);
+          el.textContent = '已過期！';
+          el.style.color = '#fff';
+          return;
+        }
+        var m = Math.floor(totalSeconds / 60);
+        var s = totalSeconds % 60;
+        el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }, 1000);
+    })();
+
+    // ── Social Toast ──────────────────────────────────
+    (function () {
+      var names = ['小明', '阿華', '小美', '志偉', '曉晴', '家豪', '佩珊', '俊傑', '嘉欣', '偉文'];
+      var toast = document.getElementById('social-toast');
+      var toastText = document.getElementById('toast-text');
+      var idx = 0;
+      function showToast() {
+        toastText.textContent = names[idx] + ' 剛剛成功領取了！';
+        idx = (idx + 1) % names.length;
+        toast.classList.add('visible');
+        setTimeout(function () {
+          toast.classList.remove('visible');
+        }, 2200);
+      }
+      setTimeout(function () {
+        showToast();
+        setInterval(showToast, 3000);
+      }, 1500);
+    })();
+
+    // ── Form Submit ───────────────────────────────────
+    // Block non-numeric keypresses on numeric fields
+    ['phone', 'student-id'].forEach(function (id) {
+      document.getElementById(id).addEventListener('keypress', function (e) {
+        if (!/[0-9]/.test(e.key) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+      // Also strip pasted non-numeric content
+      document.getElementById(id).addEventListener('input', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+      });
+    });
+    function showErr(fieldId, errId, show) {
+      var input = document.getElementById(fieldId);
+      var err   = document.getElementById(errId);
+      if (show) {
+        if (input) input.classList.add('invalid');
+        if (err)   err.classList.add('show');
+      } else {
+        if (input) input.classList.remove('invalid');
+        if (err)   err.classList.remove('show');
+      }
+    }
+    document.getElementById('claim-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name      = document.getElementById('name').value.trim();
+      var classname = document.getElementById('classname').value.trim();
+      var studentId = document.getElementById('student-id').value.trim();
+      var phone     = document.getElementById('phone').value.trim();
+      var school    = document.getElementById('school').value.trim();
+      var gender    = document.querySelector('input[name="gender"]:checked');
+      var errMsg    = document.getElementById('err-msg');
+      var genderGroup = document.getElementById('gender-group');
+      var valid = true;
+      // Name
+      var nameInvalid = !name;
+      showErr('name', 'err-name', nameInvalid);
+      if (nameInvalid) valid = false;
+      // Class
+      var classInvalid = !classname;
+      showErr('classname', 'err-classname', classInvalid);
+      if (classInvalid) valid = false;
+      // Student ID — must be non-empty digits
+      var sidInvalid = !studentId || !/^\d+$/.test(studentId);
+      showErr('student-id', 'err-student-id', sidInvalid);
+      if (sidInvalid) valid = false;
+      // Phone — exactly 8 digits
+      var phoneInvalid = !/^\d{8}$/.test(phone);
+      showErr('phone', 'err-phone', phoneInvalid);
+      if (phoneInvalid) valid = false;
+      // Gender
+      var genderInvalid = !gender;
+      document.getElementById('err-gender').classList.toggle('show', genderInvalid);
+      genderGroup.classList.toggle('invalid', genderInvalid);
+      if (genderInvalid) valid = false;
+      // School
+      var schoolInvalid = !school;
+      showErr('school', 'err-school', schoolInvalid);
+      if (schoolInvalid) valid = false;
+      if (!valid) {
+        errMsg.style.display = 'block';
+        // Scroll to first error
+        var firstErr = document.querySelector('.field-err.show');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      errMsg.style.display = 'none';
+      // Transition to warning screen
+      var bait    = document.getElementById('bait-section');
+      var warning = document.getElementById('warning-section');
+      var nav     = document.getElementById('official-nav');
+      var footer  = document.getElementById('fake-footer');
+      bait.style.transition = 'opacity 0.3s ease';
+      bait.style.opacity = '0';
+      setTimeout(function () {
+        bait.style.display = 'none';
+        if (nav) nav.style.display = 'none';
+        if (footer) footer.style.display = 'none';
+        warning.classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 320);
+    });
+  </script>
+</body>
+</html>
